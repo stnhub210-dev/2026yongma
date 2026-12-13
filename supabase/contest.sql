@@ -6,7 +6,7 @@
 --  · 부문: 사진(photo) / 숏폼 영상(short). 영상은 파일 대신 SNS 링크 + 대표 화면 캡처로 받는다.
 --  · 응모: 로그인 없이 누구나. 관리자가 '승인' 해야 게시판에 보입니다.
 --  · 투표: 로그인한 사람만, 하루(한국 시간) 10표(사진·동영상 통합), 같은 작품엔 하루 1표.
---  · 기간: 응모·투표 모두 2026-10-09 ~ 2026-12-30 (한국 시간). 발표 12-31 14:00.
+--  · 기간: 응모·투표 모두 2026-10-09 ~ 2026-12-15 (한국 시간). 발표 12-31 14:00.
 --  · 시상 점수 = 심사 30% + 시민투표 70% (계산은 관리자 화면 admin/contest.html)
 -- ---------------------------------------------------------------------------
 
@@ -61,7 +61,7 @@ drop policy if exists "응모작 승인된 것만 보기" on public.contest_entr
 create policy "응모작 승인된 것만 보기" on public.contest_entries
   for select using (status = 'approved' or public.is_staff());
 
--- 누구나 응모. 단 상태·투표수는 처음 값으로만, 마감(12-30 24:00 한국 시간) 전까지만.
+-- 누구나 응모. 단 상태·투표수는 처음 값으로만, 마감(12-15 24:00 한국 시간) 전까지만.
 drop policy if exists "응모작 누구나 등록" on public.contest_entries;
 create policy "응모작 누구나 등록" on public.contest_entries
   for insert with check (
@@ -72,7 +72,7 @@ create policy "응모작 누구나 등록" on public.contest_entries
     and length(sns_url) <= 300 and sns_url ~* '^https?://'
     and length(story) <= 300
     and photo_path like 'entries/%' and photo_thumb like 'entries/%' and proof_path like 'entries/%'
-    and (now() at time zone 'Asia/Seoul') < timestamp '2026-12-31 00:00'
+    and (now() at time zone 'Asia/Seoul') < timestamp '2026-12-16 00:00'
   );
 
 drop policy if exists "응모작 관리자 수정" on public.contest_entries;
@@ -169,7 +169,7 @@ begin
   if uid is null then
     return query select 'LOGIN'::text, 0, 0; return;
   end if;
-  if today < date '2026-10-09' or today > date '2026-12-30' then
+  if today < date '2026-10-09' or today > date '2026-12-15' then
     return query select 'CLOSED'::text, 0, 0; return;
   end if;
   select category into cat from contest_entries where id = p_entry and status = 'approved';
@@ -225,7 +225,7 @@ declare
   who    text := 'ip:' || md5(coalesce(split_part(current_setting('request.headers', true)::json->>'x-forwarded-for', ',', 1), 'unknown'));
   today  date := (now() at time zone 'Asia/Seoul')::date;
 begin
-  if (now() at time zone 'Asia/Seoul') >= timestamp '2026-12-31 00:00' then raise exception 'CLOSED'; end if;
+  if (now() at time zone 'Asia/Seoul') >= timestamp '2026-12-16 00:00' then raise exception 'CLOSED'; end if;
   -- 도배 방지: 같은 접속 주소(IP)에서 하루(한국 시간) 30점까지
   if (select count(*) from contest_submitters
        where submitter = who and (created_at at time zone 'Asia/Seoul')::date = today) >= 30 then

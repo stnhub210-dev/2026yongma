@@ -65,7 +65,7 @@
 
   function period() {
     const t = kstToday();
-    open = t >= "2026-10-09" && t <= "2026-12-30";
+    open = t >= "2026-10-09" && t <= "2026-12-15";
   }
 
   /* 영상 게시물 주소 → 페이지 안에서 재생할 주소 (유튜브·인스타그램·틱톡). 모르는 주소면 null → 원문으로 연결 */
@@ -210,7 +210,7 @@
   function drawVotebar() {
     const bar = $("#ct-votebar");
     if (!open) {
-      bar.innerHTML = `<p><b>투표 기간이 아닙니다.</b> 시민투표는 2026. 10. 9. ~ 12. 30. 에 열립니다. 발표 12. 31.(목) 14:00</p>`;
+      bar.innerHTML = `<p><b>투표 기간이 아닙니다.</b> 시민투표는 2026. 10. 9. ~ 12. 15. 에 열립니다. 발표 12. 31.(목) 14:00</p>`;
       return;
     }
     if (!user) {
@@ -410,7 +410,7 @@
     const story = $("#f-story").value.trim();
     let url = $("#f-url").value.trim(), post = "";
     const photo = $("#f-photo").files[0], proof = $("#f-proof").files[0];
-    if (!open) return msg(formMsg, "err", "응모 기간(2026. 10. 9. ~ 12. 30.)이 아닙니다.");
+    if (!open) return msg(formMsg, "err", "응모 기간(2026. 10. 9. ~ 12. 15.)이 아닙니다.");
     if (!title || !nick) return msg(formMsg, "err", "작품 제목과 닉네임을 적어 주세요.");
     const category = formCat();
     if (category === "short") {
