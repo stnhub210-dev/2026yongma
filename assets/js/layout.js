@@ -14,6 +14,14 @@ const NAV = [
   ["join.html",     "참여 신청", "nav.join"],
 ];
 
+/* 하위 메뉴 — 상위 메뉴 href 를 키로 한다 [링크, 한국어, en, zh-CN, ja] */
+const SUB = {
+  "story.html": [
+    ["story.html", "용마거리 이야기", "Yongma Story", "龙马街故事", "龍馬の物語"],
+    ["bi.html",    "BI 로고 소개",    "Brand Logo",   "品牌标志",   "ロゴ紹介"],
+  ],
+};
+
 /* 구글 번역 — 기본 한국어, 국기 버튼으로 영어·중국어·일본어 자동 번역.
    고른 언어는 googtrans 쿠키에 남아 다른 페이지로 옮겨 가도 유지된다. */
 const LANGS = [
@@ -58,10 +66,15 @@ window.googleTranslateElementInit = function () {
     ja:      ["ホーム", "龍馬の由来", "商店街", "プログラム", "グルメ地図", "ギャラリー", "ニュース", "参加申込"],
   };
   const lang = currentLang();
+  const li = ["ko", "en", "zh-CN", "ja"].indexOf(lang) + 1;   // SUB 배열에서 이 언어의 위치
   const links = (cls) =>
-    NAV.map(([href, label, key], i) =>
-      `<li><a href="${B}${href}"${lang === "ko" ? ` data-i18n="${key}"` : ""} class="notranslate" translate="no">${(NAV_T[lang] || [])[i] || label}</a></li>`
-    ).join("");
+    NAV.map(([href, label, key], i) => {
+      const a = `<a href="${B}${href}"${lang === "ko" ? ` data-i18n="${key}"` : ""} class="notranslate" translate="no">${(NAV_T[lang] || [])[i] || label}</a>`;
+      const sub = SUB[href];
+      if (!sub) return `<li>${a}</li>`;
+      return `<li class="has-sub">${a}<ul class="sub">${sub.map((x) =>
+        `<li><a href="${B}${x[0]}" class="notranslate" translate="no">${x[li]}</a></li>`).join("")}</ul></li>`;
+    }).join("");
 
   const header = document.getElementById("site-header");
   if (header) {
@@ -162,6 +175,7 @@ window.googleTranslateElementInit = function () {
         <h4>바로가기</h4>
         <ul class="stack" style="gap:8px">
           <li><a href="${B}story.html">용마거리 소개</a></li>
+          <li><a href="${B}bi.html">BI 로고 소개</a></li>
           <li><a href="${B}about.html">상권 소개</a></li>
           <li><a href="${B}zones.html">공간 안내</a></li>
           <li><a href="${B}programs.html">프로그램·일정</a></li>

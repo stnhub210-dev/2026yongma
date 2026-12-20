@@ -2233,3 +2233,18 @@ h1, h2, h3, h4, .lead, .ct-slogan, .contest__slogan { word-break: keep-all; over
 .tour3d iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 /* 휴대폰에서는 세로로 길게 — 좁은 골목을 걸어 보기 쉽게 */
 @media (max-width: 760px) { .tour3d iframe { aspect-ratio: 3 / 4; } }
+
+
+/* ── 하위 메뉴(용마거리 소개 ▸ BI 로고 소개) ── */
+.nav { overflow: visible; }                                   /* 드롭다운이 잘리지 않게 */
+.nav .has-sub { position: relative; }
+.nav .has-sub > a::after { content: "▾"; margin-left: 4px; font-size: .7em; opacity: .55; }
+.nav .sub { display: none; position: absolute; left: 0; top: 100%; min-width: 170px; padding: 8px; flex-direction: column; align-items: stretch; gap: 2px;
+            background: #fff; border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg, 0 12px 32px rgba(0,0,0,.14)); z-index: 60; }
+.nav .has-sub:hover > .sub, .nav .has-sub:focus-within > .sub { display: flex; }
+.nav .sub a { white-space: nowrap; }
+.mobile-nav .sub { padding: 0 0 4px 16px; }                   /* 모바일은 들여써서 항상 펼침 */
+.mobile-nav .sub a { font-weight: 500; }
+
+/* ☰ 버튼 — 넓은 화면에서 메뉴가 펼쳐져 있으면 숨긴다(위쪽 기본 규칙에 덮여 있던 것을 바로잡음) */
+@media (min-width: 1260px) { html:not(.nav-compact) .nav-toggle { display: none; } }
