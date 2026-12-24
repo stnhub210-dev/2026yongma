@@ -197,12 +197,20 @@
   async function load() {
     const c = sb();
     if (!c) return;
-    const { data, error } = await c
-      .from("gallery_uploads")
-      .select("*")
-      .order("taken_on", { ascending: false })
-      .order("taken_at", { ascending: false })
-      .limit(1000);
+    // 서버가 한 번에 1000행까지만 주므로 1000행씩 쪽으로 나눠 끝까지 읽는다. id 로 순서를 고정해 쪽 사이 중복·누락을 막는다
+    let data = [], error = null;
+    for (let from = 0; ; from += 1000) {
+      const r = await c
+        .from("gallery_uploads")
+        .select("*")
+        .order("taken_on", { ascending: false })
+        .order("taken_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(from, from + 999);
+      if (r.error) { error = r.error; break; }
+      data = data.concat(r.data || []);
+      if ((r.data || []).length < 1000) break;
+    }
     if (error) {
       console.warn("방문객 사진을 불러오지 못했습니다:", error);
       // 표가 아직 없으면(= SQL 미실행) 관리자에게만 뜻이 통하는 안내를 둡니다
