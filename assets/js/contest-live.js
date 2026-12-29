@@ -24,7 +24,8 @@
   const $id = (k) => document.getElementById(k);
   function ddayText() {
     const now = new Date(Date.now() + 9 * 3600e3), today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-    const d = Math.round((Date.UTC(2026, 11, 15) - today) / 86400000);
+    const d = Math.round((Date.UTC(2026, 11, 31) - today) / 86400000);
+    if (Date.now() >= Date.parse("2026-12-31T12:00:00+09:00")) return "마감";
     return d > 0 ? `D-${d}` : d === 0 ? "D-DAY" : "마감";
   }
   function drawStatus(all, sample) {
